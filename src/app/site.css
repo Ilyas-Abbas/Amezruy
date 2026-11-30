@@ -1,0 +1,616 @@
+/* Page CSS on top of the kit (public/assets/system.css): only what sits inside a visual or what the kit lacks.
+   Tokens come from the kit: --s-* spacing, --t-* type, --r-* radius, --ink, --muted, --line, --accent, --action. */
+
+/* ---------------------------------------------------------------- toggles (map eras, timeline themes) */
+.map__era,
+.tl-chip {
+  min-height: var(--btn-h);
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--ink);
+  font: 500 var(--t-small) / 1 var(--font-text);
+  cursor: pointer;
+  transition: background-color var(--dur, 0.2s) var(--ease, ease), border-color var(--dur, 0.2s) var(--ease, ease),
+    transform 0.12s ease;
+}
+.map__era:hover,
+.tl-chip:hover {
+  border-color: var(--ink);
+}
+.map__era:active,
+.tl-chip:active {
+  transform: translateY(1px);
+}
+.map__era[aria-pressed="true"],
+.tl-chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+/* ---------------------------------------------------------------- the map (home #map, event pages) */
+.map {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.map__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+.map__eras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.map__card {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
+.map__title {
+  font: 500 var(--t-lead) / 1.4 var(--font-text);
+}
+.map__card p:not(.t-label) {
+  max-width: 52ch;
+}
+.map__step {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-top: auto;
+}
+.map__frame {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 0;
+  height: 100%;
+}
+.map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1000 / 1053;
+  overflow: hidden;
+}
+.map__land {
+  fill: color-mix(in oklab, var(--ink) 7%, transparent);
+  stroke: color-mix(in oklab, var(--ink) 45%, transparent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.map__city-dot {
+  fill: var(--muted);
+}
+.map__city {
+  fill: var(--muted);
+  font: 500 26px var(--font-text);
+  stroke: var(--bg);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.map__dot {
+  cursor: pointer;
+}
+.map__hit {
+  fill: transparent;
+}
+.map__pin {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 3;
+  transition: r 0.25s var(--ease, ease);
+}
+.map__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0.55;
+  transition: r 0.35s var(--ease, ease);
+}
+.map__dot:hover .map__pin {
+  r: 11;
+}
+.map__dot.is-on .map__ring {
+  animation: map-pulse 3s ease-out 2;
+}
+@keyframes map-pulse {
+  0% { r: 12; opacity: 0.8; }
+  70% { r: 34; opacity: 0; }
+  100% { r: 22; opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map__dot.is-on .map__ring { animation: none; }
+}
+.map__step .map__era { white-space: nowrap; }
+.map__list { display: none; }
+/* a tablet stacks the panel over the map: the section takes two screens so the map keeps its size */
+@media (min-width: 640px) and (max-width: 1023px) { #map { --h: 2; } }
+@media (max-width: 1023px) {
+  .map__frame { height: auto; margin-top: var(--s-6); justify-content: center; }
+  .map__svg { width: min(100%, 560px); max-height: none; }
+  .map__step { margin-top: 0; }
+  .map__list { display: grid; gap: 0; margin: var(--s-6) 0 0; padding: 0; list-style: none; align-self: start; }
+  .map__pick {
+    display: grid; gap: 2px; width: 100%; min-height: 56px; padding: var(--s-2) 0; border: 0; border-bottom: 1px solid var(--line);
+    background: none; color: var(--ink); font: 500 var(--t-body) / 1.35 var(--font-text); text-align: left; cursor: pointer;
+  }
+  .map__pick[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+}
+@media (max-width: 639px) {
+  .map__step .map__era { flex: 1; }
+}
+
+/* the eras list: the last row is a plain link to the timeline, with no rule under it */
+#eras .rows > li.eras__more { display: block; border-bottom: 0; padding-top: var(--s-5); }
+@media (max-width: 1023px) {
+  #eras [data-peek] > .frame, #sources .grid > .frame { margin-top: var(--s-6); }
+}
+/* on a phone these two photographs keep a landscape frame instead of stretching down the screen */
+/* each era's one line shows only on a phone, where the section has two screens to hold it */
+.eras__line { display: none; }
+@media (max-width: 639px) {
+  #eras .rows > li > .eras__line { display: block; grid-column: 1 / -1; color: var(--ink); font-size: var(--t-small); }
+  #eras .rows__value { color: var(--ink); grid-column: 1; grid-row: auto; text-align: left; white-space: normal; max-width: none; font-size: var(--t-small); }
+  #eras .rows > li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  #eras .rows > li:not(.eras__more) { padding-block: var(--s-3); }
+  /* the eras and the sources take two phone screens: their photograph fills what the words leave */
+  #eras [data-peek].fill, #sources .grid.fill { grid-template-rows: auto minmax(240px, 1fr); }
+  #eras [data-peek] > .frame--fill, #sources .grid > .frame--fill { height: auto; min-height: 240px; }
+  /* the quiz holds one phone screen: a short photograph, tight options */
+  #quiz .quiz__photo { --ratio: 50%; }
+  .quiz__panel { gap: var(--s-4); }
+  .quiz__option { min-height: 48px; }
+  .quiz__result { min-height: 0; }
+  .quiz__result:empty { display: none; }
+}
+@media (max-width: 359px) {
+  #eras .rows > li > .eras__line { display: none; }
+}
+
+/* ---------------------------------------------------------------- the quiz (home #quiz) */
+.quiz {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.quiz__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.quiz__q {
+  font: 500 var(--t-lead) / 1.4 var(--font-text);
+  max-width: 36ch;
+}
+.quiz__options {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quiz__option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.4 var(--font-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+.quiz__option:hover:not([aria-disabled="true"]) {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.quiz__option:active:not([aria-disabled="true"]) {
+  transform: translateY(0);
+}
+.quiz__option[aria-disabled="true"] {
+  cursor: default;
+}
+.quiz__key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font: 500 var(--t-label) / 1 var(--font-text);
+}
+.quiz__option.is-right {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.quiz__option.is-right .quiz__key {
+  border-color: currentColor;
+}
+.quiz__option.is-wrong {
+  border-color: var(--ink);
+  border-width: 2px;
+  text-decoration: line-through;
+}
+.quiz__option.is-dim {
+  color: var(--muted);
+}
+.quiz__result {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  min-height: 120px;
+}
+.quiz__result p {
+  max-width: 52ch;
+}
+.quiz__score {
+  font: var(--display-weight) clamp(56px, 6vw, 96px) / 1 var(--font-display);
+  letter-spacing: var(--display-tracking-xl);
+}
+.quiz__photo {
+  height: 100%;
+  min-height: 0;
+}
+@media (max-width: 1023px) {
+  .quiz__photo { --ratio: 66%; height: auto; }
+}
+
+/* ---------------------------------------------------------------- reading pages: timeline, events, credits.
+   These are long documents, so their sections take their content's height instead of whole screens. */
+main.tl > section,
+main.ev > section,
+main.credits-page > section {
+  height: auto;
+  min-height: 0;
+}
+.tl-head {
+  padding-top: calc(var(--nav) + var(--s-8));
+  padding-bottom: var(--s-9);
+}
+.tl-head h1 {
+  font: var(--display-weight) var(--t-h1) / 1.04 var(--font-display);
+  letter-spacing: var(--display-tracking-xl);
+  margin-bottom: var(--s-4);
+}
+.tl-tools {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-7);
+  padding-bottom: var(--s-6);
+  border-bottom: 1px solid var(--line);
+}
+.tl-tools__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gutter);
+  align-items: start;
+}
+.tl-tools input {
+  font-size: var(--t-body);
+}
+.tl-jump__row {
+  display: flex;
+  gap: var(--s-2);
+}
+.tl-jump__row input {
+  flex: 1;
+}
+.tl-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.tl-ribbon {
+  display: flex;
+  gap: 2px;
+  height: 64px;
+}
+.tl-ribbon__era {
+  flex-basis: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--s-2) var(--s-2);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.tl-ribbon__era:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.tl-ribbon__era:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.tl-ribbon__era:hover {
+  background: color-mix(in oklab, var(--surface) 80%, var(--ink));
+  transform: translateY(-2px);
+}
+.tl-ribbon__name {
+  font: 500 var(--t-label) / 1.2 var(--font-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.tl-ribbon__ticks {
+  display: flex;
+  gap: 3px;
+}
+.tl-ribbon__ticks i {
+  flex: 1;
+  max-width: 10px;
+  height: 14px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--ink) 18%, transparent);
+}
+.tl-ribbon__ticks i.is-on {
+  background: var(--accent);
+}
+
+.tl-empty {
+  padding-block: var(--s-8);
+  font-size: var(--t-lead);
+}
+.tl-era {
+  padding-top: var(--s-9);
+  scroll-margin-top: calc(var(--nav) + var(--s-5));
+}
+.tl-era__head {
+  margin-bottom: var(--s-7);
+}
+.tl-era__head h2 {
+  font: var(--display-weight) var(--t-h2) / 1.08 var(--font-display);
+  letter-spacing: var(--display-tracking);
+}
+.tl-era__head p:not(.t-label) {
+  max-width: 54ch;
+}
+.tl-era__photo {
+  --ratio: 50%;
+}
+.tl-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--line-strong);
+}
+.tl-event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3fr 6fr 3fr;
+  gap: var(--gutter);
+  padding: var(--s-6) 0 var(--s-6) var(--s-6);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--nav) + var(--s-8));
+  transition: background-color 0.6s ease;
+}
+.tl-event::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: calc(var(--s-6) + 10px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  transition: background-color 0.2s ease;
+}
+.tl-event:hover::before,
+.tl-event:focus-within::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tl-event.is-flash {
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+.tl-event__when {
+  font: var(--display-weight) var(--t-h3) / 1.15 var(--font-display);
+  letter-spacing: var(--display-tracking);
+}
+.tl-event__body {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+.tl-event__body p:last-child {
+  max-width: 58ch;
+}
+.tl-event__title {
+  font: 500 var(--t-card) / 1.3 var(--font-text);
+}
+.tl-event__title a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.2s ease;
+}
+.tl-event__title a:hover {
+  text-decoration-color: currentColor;
+}
+.tl-event__pic {
+  --ratio: 66%;
+  align-self: start;
+}
+.tl-event__pic .frame__img {
+  transition: transform 0.5s var(--ease, ease);
+}
+.tl-event:hover .tl-event__pic .frame__img {
+  transform: scale(1.025);
+}
+/* below 1280 the era bar's names no longer fit side by side: four eras a row */
+@media (max-width: 1279px) {
+  .tl-ribbon { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: auto; }
+  .tl-ribbon__era { min-height: 56px; border-radius: var(--r-sm) !important; }
+}
+@media (max-width: 1023px) {
+  .tl-tools__row { grid-template-columns: minmax(0, 1fr); }
+  .tl-event { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .tl-event__pic { grid-column: 2; }
+  .tl-event__pic--none { display: none; }
+  .tl-era__head > * + * { margin-top: var(--s-5); }
+}
+@media (max-width: 639px) {
+  .tl-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tl-event { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding-left: var(--s-5); }
+  .tl-event__pic { grid-column: auto; }
+  .tl-jump__row { flex-direction: column; }
+  .tl-jump__row input { flex: none; }
+}
+
+/* ---------------------------------------------------------------- event pages */
+.ev-head {
+  padding-top: calc(var(--nav) + var(--s-8));
+  padding-bottom: var(--s-9);
+}
+.ev-head h1 {
+  font: var(--display-weight) var(--t-h1) / 1.04 var(--font-display);
+  letter-spacing: var(--display-tracking-xl);
+}
+.ev-head .t-lead {
+  max-width: 44ch;
+}
+.ev-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-5);
+  margin: 0;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.ev-facts dt {
+  font: 500 var(--t-label) / 1.4 var(--font-text);
+  color: var(--muted);
+}
+.ev-facts dd {
+  margin: var(--s-1) 0 0;
+  font: var(--display-weight) var(--t-card) / 1.3 var(--font-display);
+}
+.ev-photo {
+  --ratio: 80%;
+}
+.ev-map .map__svg {
+  max-height: 480px;
+}
+.ev-year {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  padding: var(--s-7);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  font: var(--display-weight) clamp(40px, 5vw, 72px) / 1.05 var(--font-display);
+  letter-spacing: var(--display-tracking-xl);
+  text-align: center;
+}
+.ev-story {
+  padding-block: var(--s-9);
+  background: var(--surface);
+}
+.ev-story h2 {
+  font: var(--display-weight) var(--t-h2) / 1.08 var(--font-display);
+  letter-spacing: var(--display-tracking);
+}
+.ev-story p {
+  max-width: 60ch;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.ev-story h3 {
+  font: 500 var(--t-card) / 1.3 var(--font-text);
+}
+.ev-story .rows p {
+  font-size: var(--t-small);
+}
+.ev-pager {
+  padding-block: var(--s-9);
+}
+.ev-pager__card {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  text-decoration: none;
+  color: var(--ink);
+}
+.ev-pager__card--next {
+  text-align: right;
+}
+@media (max-width: 1023px) {
+  .ev-head .span-6 + .span-6 { margin-top: var(--s-7); }
+  .ev-story .span-5 { margin-top: var(--s-7); }
+}
+@media (max-width: 639px) {
+  .ev-pager__card--next { text-align: left; }
+  .ev-pager .grid > * + * { margin-top: var(--s-3); }
+}
+
+/* the label halo takes the ground the map stands on */
+.ev-story .map__city { stroke: var(--surface); }
+
+/* ---------------------------------------------------------------- short screens
+   The kit sizes every section to exactly one or two screens. On a short window (a laptop at 125% zoom is about
+   690px tall) the content is taller than that and ran into the next section. Here a screen is the least a section
+   is, never the most: it grows with what it holds. Not the hero (always one screen) and not the photo-chapters
+   moment, which sets its own height. */
+main > :is(section, .section):not(.hero):not([data-moment="photo-chapters"]),
+footer.footer.closing {
+  display: grid;
+  grid-template-rows: 1fr;
+  height: auto;
+  min-height: calc(var(--h, 1) * 100svh);
+}
+main > :is(section, .section):not(.hero):not([data-moment="photo-chapters"]) > .wrap,
+footer.footer.closing > .wrap {
+  height: auto;
+}
+@media (max-width: 639px) {
+  main > :is(section, .section):not(.hero):not([data-moment="photo-chapters"]),
+  footer.footer.closing {
+    min-height: calc(var(--hm, 1) * 100lvh);
+  }
+  footer.footer.closing > .wrap {
+    grid-template-rows: auto auto;
+  }
+}
+/* blocks that fill what is left of a section may grow, but never shrink below their own content */
+main > section.section > .wrap > .fill,
+main > section.section .map,
+main > section.section .quiz {
+  min-height: auto;
+}
+/* a photograph that only fills space has no height of its own: give it one so it never collapses */
+main > section .fill > .frame--fill,
+.quiz__photo {
+  min-height: 320px;
+}
+/* the map never grows taller than the window leaves room for */
+@media (min-width: 1024px) {
+  .map__svg { max-height: max(360px, calc(100svh - 310px)); }
+}
+/* on a short desktop window the hero's headline scales with the height, so its box ends inside the first screen */
+@media (min-width: 1024px) and (max-height: 780px) {
+  main > .hero.hero--photo h1 { font-size: min(var(--ly-h1-xl), 9svh); }
+}
+
+/* The Amezruy logo: arch-on-a-timeline mark on a flag-green tile, drawn in palette tokens */
+.nav__logo .logo-mark { width: 28px; height: 28px; flex: none; }
+.logo-mark__tile { fill: var(--accent); }
+.logo-mark__line { fill: none; stroke: var(--accent-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.logo-mark__dot { fill: var(--accent-ink); }
+.nav__logo:hover .logo-mark__dot { transform: translateY(-1px); }
+.logo-mark__dot { transition: transform 0.25s var(--ease-out, ease); transform-box: fill-box; }
+@media (max-width: 639px) { .nav__logo .logo-mark { width: 24px; height: 24px; } }
+.footer__made a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.footer__made a:hover { text-decoration-color: currentColor; }
